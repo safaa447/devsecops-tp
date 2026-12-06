@@ -9,16 +9,17 @@ pipeline {
                 bat 'venv\\Scripts\\python.exe -m pip install -r requirements.txt pytest bandit'
             }
         }
+
         stage('Check Docker') {
-    steps {
-        bat 'docker --version'
-        bat 'docker info'
-    }
-}
+            steps {
+                bat 'docker --version'
+                bat 'docker info'
+            }
+        }
 
         stage('Tests') {
             steps {
-                bat 'venv\\Scripts\\python -m pytest tests/'
+                bat 'venv\\Scripts\\python.exe -m pytest tests/'
             }
         }
 
@@ -30,7 +31,7 @@ pipeline {
 
         stage('Secrets - Gitleaks') {
             steps {
-                bat 'gitleaks git . --redact -v'
+                bat 'docker run --rm -v "%WORKSPACE%:/repo" ghcr.io/gitleaks/gitleaks:latest git --redact /repo'
             }
         }
 
