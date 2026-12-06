@@ -43,12 +43,14 @@ pipeline {
 
         stage('Scan - Trivy') {
             steps {
-                bat 'trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 devsecops-app'
+                bat 'docker save -o devsecops-app.tar devsecops-app'
+                bat 'docker run --rm -v "%WORKSPACE%:/work" aquasec/trivy:latest image --input /work/devsecops-app.tar --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1'
             }
         }
 
         stage('Run') {
             steps {
+                bat 'docker rm -f devsecops-test || exit 0'
                 bat 'docker run -d --name devsecops-test -p 5000:5000 devsecops-app'
                 sleep 10
             }
@@ -56,7 +58,7 @@ pipeline {
 
         stage('DAST - ZAP') {
             steps {
-                bat 'docker run --rm -v "%WORKSPACE%:/zap/wrk/:rw" ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://host.docker.internal:5000 -r zap.html -I'
+                bat 'docker run --rm -v "%WORKSPACE%:/zap/wrk/:rw" ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://host.docker.internal:5000 -r /zap/wrk/zap.html -I'
             }
         }
     }
@@ -65,6 +67,7 @@ pipeline {
         always {
             bat 'docker rm -f devsecops-test || exit 0'
             archiveArtifacts artifacts: 'zap.html', allowEmptyArchive: true
+            bat 'if exist devsecops-app.tar del devsecops-app.tar'
         }
     }
 }
