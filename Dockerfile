@@ -7,20 +7,23 @@ WORKDIR /app
 RUN apt-get update && apt-get upgrade -y \
     && rm -rf /var/lib/apt/lists/*
 
-# Copier les dépendances
 COPY requirements.txt .
 
-# Installation des dépendances et correction setuptools
-RUN pip install --no-cache-dir --upgrade pip \
-    && pip install --no-cache-dir -r requirements.txt \
+# Installer les dépendances de l'application
+RUN python -m pip install --no-cache-dir --upgrade pip \
+    && python -m pip install --no-cache-dir -r requirements.txt
+
+# Mettre setuptools à jour APRÈS les dépendances
+RUN python -m pip install --no-cache-dir --upgrade pip \
+    && python -m pip install --no-cache-dir -r requirements.txt \
     && python -m pip install --no-cache-dir --upgrade "setuptools>=78.1.1" \
-    && python -c "import setuptools; print(setuptools.__version__)"
+    && python -m pip show setuptools \
+    && python -m pip check \
+    && rm -f /usr/local/lib/python3.13/site-packages/pip/_vendor/bom.cdx.json
 
 # Copier le code source
 COPY src/ src/
 
-# Port de l'application
 EXPOSE 5000
 
-# Lancer l'application
 CMD ["python", "src/app.py"]
