@@ -9,6 +9,12 @@ pipeline {
                 bat 'venv\\Scripts\\python.exe -m pip install -r requirements.txt pytest bandit'
             }
         }
+        stage('Check Docker') {
+    steps {
+        bat 'docker --version'
+        bat 'docker info'
+    }
+}
 
         stage('Tests') {
             steps {
