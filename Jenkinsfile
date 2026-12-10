@@ -132,3 +132,5 @@ pipeline {
         }
     }
 }
+
+// Test trigger automatique
