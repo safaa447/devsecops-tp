@@ -7,15 +7,17 @@ pipeline {
         timestamps()
     }
 
+    triggers {
+        pollSCM('H/2 * * * *')
+    }
+
     stages {
 
         // 1. Installation des dependances Python
         stage('Install') {
             steps {
                 bat '"C:\\Users\\PC\\AppData\\Local\\Programs\\Python\\Python313\\python.exe" -m venv venv'
-
                 bat 'venv\\Scripts\\python.exe -m pip install --upgrade pip'
-
                 bat 'venv\\Scripts\\python.exe -m pip install -r requirements.txt pytest bandit'
             }
         }
@@ -53,9 +55,7 @@ pipeline {
         stage('Build') {
             steps {
                 bat 'docker build -t devsecops-app .'
-
                 bat 'docker run --rm devsecops-app python -m pip show setuptools'
-
                 bat 'docker run --rm devsecops-app python -m pip check'
             }
         }
@@ -82,7 +82,6 @@ pipeline {
         stage('Run') {
             steps {
                 bat 'docker rm -f devsecops-test 2>NUL || exit /b 0'
-
                 bat 'docker run -d --name devsecops-test -p 5000:5000 devsecops-app'
 
                 sleep time: 10, unit: 'SECONDS'
