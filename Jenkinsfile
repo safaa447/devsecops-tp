@@ -134,3 +134,7 @@ pipeline {
 }
 
 // Test trigger automatique
+
+// verify clean single trigger
+
+// verify clean single trigger
