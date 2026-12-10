@@ -138,3 +138,5 @@ pipeline {
 // verify clean single trigger
 
 // verify clean single trigger
+
+// test single trigger after restart
