@@ -1,8 +1,8 @@
-
 pipeline {
     agent any
 
     options {
+        disableConcurrentBuilds()
         timeout(time: 40, unit: 'MINUTES')
         timestamps()
     }
@@ -52,7 +52,7 @@ pipeline {
         // 6. Construction de l'image Docker
         stage('Build') {
             steps {
-                bat 'docker build --no-cache -t devsecops-app .'
+                bat 'docker build -t devsecops-app .'
 
                 bat 'docker run --rm devsecops-app python -m pip show setuptools'
 
@@ -132,11 +132,3 @@ pipeline {
         }
     }
 }
-
-// Test trigger automatique
-
-// verify clean single trigger
-
-// verify clean single trigger
-
-// test single trigger after restart
